@@ -113,6 +113,7 @@ function DieBlock({
           position={[0, blockHeight / 2 + 0.12, 0]}
           center
           distanceFactor={5.2}
+          zIndexRange={[10, 0]}
           style={{ pointerEvents: 'none' }}
         >
           <div
