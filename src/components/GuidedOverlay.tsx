@@ -44,7 +44,6 @@ export function GuidedOverlay() {
             {stop.description}
           </p>
 
-          {/* Progress Dots + Navigation */}
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               {GUIDED_STOPS.map((s, idx) => (

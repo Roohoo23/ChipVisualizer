@@ -1,4 +1,4 @@
-import { Cpu, Layers, Box, Compass, Hand } from 'lucide-react';
+import { Cpu, Layers, Box, Compass, Hand, Ruler } from 'lucide-react';
 import { useExplorerStore } from '../store/useExplorerStore';
 import { CHIP_METADATA } from '../data/chipData';
 import { ViewMode } from '../types/chip';
@@ -15,6 +15,8 @@ export function TopBar() {
   const guidedMode = useExplorerStore((s) => s.guidedMode);
   const startGuidedTour = useExplorerStore((s) => s.startGuidedTour);
   const exitGuidedTour = useExplorerStore((s) => s.exitGuidedTour);
+  const scaleModalOpen = useExplorerStore((s) => s.scaleModalOpen);
+  const toggleScaleModal = useExplorerStore((s) => s.toggleScaleModal);
 
   return (
     <header className="fixed top-4 left-4 right-4 z-30 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
@@ -56,30 +58,44 @@ export function TopBar() {
         })}
       </nav>
 
-      {/* Right Mode Toggle: Guided vs Free Explore */}
-      <div className="glass-panel rounded-2xl p-1 flex items-center gap-1 pointer-events-auto">
+      {/* Right Controls: Scale + Guided/Free */}
+      <div className="flex items-center gap-2 pointer-events-auto">
         <button
-          onClick={startGuidedTour}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-            guidedMode
-              ? 'bg-sky-500 text-slate-950 font-semibold'
-              : 'text-slate-300 hover:text-white hover:bg-white/5'
+          onClick={toggleScaleModal}
+          className={`glass-panel rounded-2xl px-3 py-2 flex items-center gap-1.5 text-xs font-medium transition-all cursor-pointer ${
+            scaleModalOpen
+              ? 'text-sky-200 border-sky-400/50 bg-sky-500/20'
+              : 'text-slate-300 hover:text-white'
           }`}
         >
-          <Compass className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Guided Tour</span>
+          <Ruler className="w-3.5 h-3.5 text-sky-400" />
+          <span className="hidden sm:inline">Scale</span>
         </button>
-        <button
-          onClick={exitGuidedTour}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-            !guidedMode
-              ? 'bg-white/15 text-white'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
-        >
-          <Hand className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Free Explore</span>
-        </button>
+
+        <div className="glass-panel rounded-2xl p-1 flex items-center gap-1">
+          <button
+            onClick={startGuidedTour}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              guidedMode
+                ? 'bg-sky-500 text-slate-950 font-semibold'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Guided Tour</span>
+          </button>
+          <button
+            onClick={exitGuidedTour}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+              !guidedMode
+                ? 'bg-white/15 text-white'
+                : 'text-slate-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Hand className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Free Explore</span>
+          </button>
+        </div>
       </div>
     </header>
   );

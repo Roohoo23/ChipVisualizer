@@ -1,9 +1,5 @@
 import * as THREE from 'three';
 
-/**
- * Generates a realistic laser-etched matte epoxy package top texture
- * for the ATmega328P-AU (32-Lead TQFP).
- */
 export function createPackageTopTexture(): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
@@ -11,11 +7,9 @@ export function createPackageTopTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  // Matte dark epoxy base
   ctx.fillStyle = '#151821';
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle epoxy mold micro-grain
   for (let i = 0; i < 18000; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
@@ -24,7 +18,6 @@ export function createPackageTopTexture(): THREE.CanvasTexture {
     ctx.fillRect(x, y, 2, 2);
   }
 
-  // Subtle molded bevel border
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 10;
   ctx.strokeRect(26, 26, size - 52, size - 52);
@@ -39,11 +32,8 @@ export function createPackageTopTexture(): THREE.CanvasTexture {
   ctx.arc(140, 140, 42, 0, Math.PI * 2);
   ctx.fill();
 
-  // Laser-etched typography
   ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
   ctx.textAlign = 'center';
-
-  // Brand emblem box
   ctx.font = '600 42px "JetBrains Mono", monospace';
   ctx.fillText('AVR', size / 2, 330);
 
@@ -66,7 +56,6 @@ export function createPackageTopTexture(): THREE.CanvasTexture {
   ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
   ctx.fillText('35473D  2648', size / 2, 650);
 
-  // Small calibration corner tick
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
   ctx.lineWidth = 4;
   ctx.strokeRect(860, 860, 70, 70);
@@ -77,10 +66,6 @@ export function createPackageTopTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/**
- * Generates a procedural iridescent silicon wafer micro-grid texture
- * for the bare die surface.
- */
 export function createSiliconDieTexture(): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
@@ -88,7 +73,6 @@ export function createSiliconDieTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  // Deep metallic blue-slate silicon base
   const grad = ctx.createLinearGradient(0, 0, size, size);
   grad.addColorStop(0, '#0f1b2e');
   grad.addColorStop(0.5, '#162842');
@@ -96,7 +80,6 @@ export function createSiliconDieTexture(): THREE.CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Fine Manhattan routing grid
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
   ctx.lineWidth = 1;
   for (let i = 0; i < size; i += 16) {
@@ -111,7 +94,6 @@ export function createSiliconDieTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Coarser power bus lines
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
   ctx.lineWidth = 3;
   for (let i = 64; i < size; i += 128) {
@@ -126,7 +108,6 @@ export function createSiliconDieTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Perimeter I/O pad ring frame
   ctx.strokeStyle = 'rgba(234, 179, 8, 0.45)';
   ctx.lineWidth = 8;
   ctx.strokeRect(24, 24, size - 48, size - 48);
@@ -137,10 +118,6 @@ export function createSiliconDieTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/**
- * Generates a stylized micro-circuit pattern for individual die blocks
- * (uniform stripes for memory, dense cell grid for compute/peripherals).
- */
 export function createBlockPatternTexture(
   accentHex: string,
   isMemory: boolean
@@ -155,7 +132,6 @@ export function createBlockPatternTexture(
   ctx.fillRect(0, 0, size, size);
 
   if (isMemory) {
-    // Clean regular memory bank rows & columns
     ctx.fillStyle = accentHex + '30';
     for (let y = 14; y < size - 14; y += 20) {
       ctx.fillRect(14, y, size / 2 - 22, 11);
@@ -168,7 +144,6 @@ export function createBlockPatternTexture(
     ctx.lineTo(size / 2, size - 10);
     ctx.stroke();
   } else {
-    // Standard-cell logic routing look
     ctx.strokeStyle = accentHex + '44';
     ctx.lineWidth = 2;
     for (let i = 16; i < size; i += 24) {
@@ -187,7 +162,6 @@ export function createBlockPatternTexture(
     }
   }
 
-  // Crisp border
   ctx.strokeStyle = accentHex + '99';
   ctx.lineWidth = 4;
   ctx.strokeRect(4, 4, size - 8, size - 8);

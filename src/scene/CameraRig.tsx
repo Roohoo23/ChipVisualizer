@@ -54,7 +54,6 @@ export function CameraRig() {
       maxDistance={14}
       maxPolarAngle={Math.PI / 2 - 0.04}
       onStart={() => {
-        // Immediately yield control to user for smooth free-roam
         if (isTransitioning.current) {
           isTransitioning.current = false;
           clearCameraGoal();

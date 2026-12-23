@@ -34,8 +34,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Memory',
     color: '#0ea5e9',
     accentHex: '#38bdf8',
+    thermalColor: '#f59e0b',
+    thermalTempC: 44,
     position: [-0.62, -0.58],
     size: [1.38, 0.92],
+    analogy: {
+      title: 'The Recipe Book',
+      explanation:
+        'Just like a printed cookbook stays on your shelf even when the kitchen lights are off, Flash permanently stores your Arduino sketch even after you unplug the USB cable.',
+    },
     summary:
       'Stores your Arduino sketch permanently, even after power is turned off. On a real microcontroller die, Flash is the largest, most uniform grid you see under a microscope.',
     details: [
@@ -62,8 +69,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Compute',
     color: '#6366f1',
     accentHex: '#818cf8',
+    thermalColor: '#ef4444',
+    thermalTempC: 58,
     position: [0.64, -0.58],
     size: [1.02, 0.92],
+    analogy: {
+      title: 'The Chef',
+      explanation:
+        'Reads one step at a time from the Recipe Book (Flash), does the math and decision-making, and tells every other part of the chip what to do next.',
+    },
     summary:
       'The brain of the Arduino. It reads instructions from Flash, does math and logic in its ALU, and controls every other block on the chip.',
     details: [
@@ -90,8 +104,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Memory',
     color: '#14b8a6',
     accentHex: '#2dd4bf',
+    thermalColor: '#eab308',
+    thermalTempC: 42,
     position: [-0.84, 0.22],
     size: [0.94, 0.56],
+    analogy: {
+      title: 'The Kitchen Counter',
+      explanation:
+        'Super-fast temporary workspace where the Chef keeps active ingredients (your variables and sensor readings) while cooking. Everything gets wiped clean when power turns off.',
+    },
     summary:
       'Fast temporary workspace for your variables, sensor readings, and function call stack while the program is running. Everything here clears when power is lost.',
     details: [
@@ -118,8 +139,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Memory',
     color: '#06b6d4',
     accentHex: '#22d3ee',
+    thermalColor: '#3b82f6',
+    thermalTempC: 32,
     position: [-0.84, 0.84],
     size: [0.94, 0.54],
+    analogy: {
+      title: 'The Sticky Note Pad',
+      explanation:
+        'A tiny notepad for jotting down small settings—like a Wi-Fi calibration number or game high score—one byte at a time so they survive a reboot.',
+    },
     summary:
       'Long-term mini storage for saving settings (like calibration values or high scores) one byte at a time so they survive a reboot.',
     details: [
@@ -145,8 +173,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Timing & Power',
     color: '#f59e0b',
     accentHex: '#fbbf24',
+    thermalColor: '#fb923c',
+    thermalTempC: 47,
     position: [0.1, 0.22],
     size: [0.82, 0.56],
+    analogy: {
+      title: 'The Stopwatches',
+      explanation:
+        'Hardware timers that tick away in the background—running delay(), millis(), servo pulses, and smooth LED dimming without distracting the CPU.',
+    },
     summary:
       'Hardware stopwatches that count clock ticks in the background—powering delay(), millis(), servo control, and smooth LED dimming (PWM).',
     details: [
@@ -172,8 +207,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Analog',
     color: '#ec4899',
     accentHex: '#f472b6',
+    thermalColor: '#6366f1',
+    thermalTempC: 36,
     position: [0.92, 0.22],
     size: [0.68, 0.56],
+    analogy: {
+      title: 'The Translator',
+      explanation:
+        'Measures smooth real-world voltages from knobs, light sensors, or temperature probes and translates them into clean digital numbers from 0 to 1023.',
+    },
     summary:
       'Converts real-world continuous voltages (from knobs, light sensors, or temperature probes) into numbers from 0 to 1023 that the digital CPU can understand.',
     details: [
@@ -199,8 +241,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Peripherals',
     color: '#3b82f6',
     accentHex: '#60a5fa',
+    thermalColor: '#f59e0b',
+    thermalTempC: 45,
     position: [0.1, 0.84],
     size: [0.82, 0.54],
+    analogy: {
+      title: 'The Messenger',
+      explanation:
+        'Connects the chip to the outside world—talking over USB Serial, SPI screens, and I2C sensors, and flipping digital pins ON (5V) or OFF (0V).',
+    },
     summary:
       'The chip’s translator and messenger—handling USB/Serial text, SPI displays, I2C sensors, and turning digital pins HIGH or LOW.',
     details: [
@@ -226,8 +275,15 @@ export const DIE_REGIONS: DieRegion[] = [
     category: 'Timing & Power',
     color: '#a855f7',
     accentHex: '#c084fc',
+    thermalColor: '#f97316',
+    thermalTempC: 53,
     position: [0.92, 0.84],
     size: [0.68, 0.54],
+    analogy: {
+      title: 'The Metronome',
+      explanation:
+        'Keeps every single transistor marching in lockstep at 16 million beats per second, and puts the chip to sleep to save battery when nothing is happening.',
+    },
     summary:
       'The heartbeat and safety manager. Generates the steady clock pulse that keeps every transistor in sync and puts the chip to sleep to save battery.',
     details: [
@@ -257,6 +313,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'Monocrystalline Silicon (Si)',
     thicknessNote: '~250–300 µm thinned die base',
     color: '#334155',
+    analogy: {
+      title: 'The Concrete Foundation',
+      explanation:
+        'An ultra-pure crystal slab that holds the entire microscopic city of transistors and wires.',
+    },
     summary:
       'The ultra-pure crystal foundation that everything is built on. Doped with trace boron atoms so it acts as a controlled semiconductor base.',
     role: 'Mechanical base and electrical reference body for millions of CMOS transistors.',
@@ -271,6 +332,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'Doped Si Wells + SiO₂ Gate + Polysilicon',
     thicknessNote: '~350 nm gate length class',
     color: '#10b981',
+    analogy: {
+      title: 'Microscopic Light Switches',
+      explanation:
+        'Millions of tiny electronic switches that flip ON and OFF millions of times a second to create every 1 and 0.',
+    },
     summary:
       'Microscopic electronic switches. Applying voltage to a polysilicon gate lets current flow between source and drain—creating every 1 and 0 in the chip.',
     role: 'Forms the logic gates (NAND/NOR), SRAM latches, and floating-gate Flash memory cells.',
@@ -285,6 +351,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'Silicon Dioxide (SiO₂) + Tungsten Plugs',
     thicknessNote: '~0.5–0.8 µm insulating glass',
     color: '#38bdf8',
+    analogy: {
+      title: 'Glass Floor & Elevators',
+      explanation:
+        'Clear insulating glass keeps signals from shorting out, while tiny metal pillars act like elevators carrying signals up to the wiring floors.',
+    },
     summary:
       'A clear glass-like insulator that stops signals from shorting out, pierced by tiny vertical tungsten pillars (contacts) that reach down to the transistors.',
     role: 'Electrically isolates transistors from metal wiring while routing vertical connections upward.',
@@ -299,6 +370,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'Aluminum-Copper (AlCu)',
     thicknessNote: '~0.4–0.6 µm fine tracks',
     color: '#f59e0b',
+    analogy: {
+      title: 'Neighborhood Streets',
+      explanation:
+        'The smallest, tightest wires that connect neighboring switches together into working logic blocks.',
+    },
     summary:
       'The lowest, finest wiring highway. Connects neighboring transistors into complete logic gates like adders, flip-flops, and memory bit-lines.',
     role: 'Short-distance horizontal wiring inside standard cells and memory arrays.',
@@ -313,6 +389,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'AlCu Tracks + Vertical Vias',
     thicknessNote: '~0.6–0.9 µm orthogonal bus',
     color: '#fb923c',
+    analogy: {
+      title: 'Cross-Town Overpasses',
+      explanation:
+        'Runs sideways across Metal 1 like highway overpasses so data buses can cross over each other without colliding.',
+    },
     summary:
       'Runs perpendicular to Metal 1 like an overpass bridge. Carries 8-bit data buses and control signals between the CPU, SRAM, Flash, and peripherals.',
     role: 'Medium-range signal buses connecting major functional blocks across the die.',
@@ -327,6 +408,11 @@ export const SEMICONDUCTOR_LAYERS: SemiconductorLayer[] = [
     material: 'Thick AlCu Rails + Silicon Nitride (Si₃N₄)',
     thicknessNote: '~1.0–1.5 µm top metal + overcoat',
     color: '#eab308',
+    analogy: {
+      title: 'Power Lines & Weatherproof Roof',
+      explanation:
+        'Thick metal rails deliver steady 5V power everywhere on the chip, sealed under a tough protective coat.',
+    },
     summary:
       'Wide, low-resistance power rails (VCC & GND) and clock distribution lines, sealed under a tough protective passivation coat with openings for gold bond wires.',
     role: 'Delivers clean power across the whole die and protects the circuitry from moisture and scratches.',
@@ -341,7 +427,7 @@ export const GUIDED_STOPS: GuidedStop[] = [
     title: '1. The ATmega328P Package',
     subtitle: '32-Lead TQFP Surface-Mount IC',
     description:
-      'This is the 7×7 mm chip powering millions of Arduino Unos. Its black epoxy shell protects a tiny silicon brain inside, while 32 metallic gull-wing legs connect it to the circuit board.',
+      'This 7×7 mm chip powers millions of Arduino Unos. Hover any of its 32 metallic legs to see its real pinout, or use the Cross-Section slider to slice straight through it.',
     mode: 'package',
     lidOpen: false,
     explodeAmount: 0,
@@ -356,7 +442,7 @@ export const GUIDED_STOPS: GuidedStop[] = [
     title: '2. Decapsulation — Lifting the Lid',
     subtitle: 'Inside the Epoxy Mold Compound',
     description:
-      'Watch the protective epoxy cap lift away to reveal the copper leadframe, the central silicon die, and ultra-thin gold bond wires stitching the microscopic chip to its external pins.',
+      'Watch the protective epoxy cap lift away to reveal the copper leadframe, the central silicon die, and 32 ultra-thin gold bond wires stitching the chip to its external pins.',
     mode: 'package',
     lidOpen: true,
     explodeAmount: 0,
@@ -371,7 +457,7 @@ export const GUIDED_STOPS: GuidedStop[] = [
     title: '3. Silicon Die Architecture',
     subtitle: '8 Functional Blocks on One Chip',
     description:
-      'Welcome to the silicon floorplan. Unlike a desktop CPU that needs external RAM and storage, a microcontroller packs its CPU, Flash, SRAM, EEPROM, and I/O right onto one tiny slice of silicon.',
+      'A microcontroller packs its CPU, Flash, SRAM, EEPROM, and I/O onto one tiny slice of silicon. Try running a Signal Trace or toggling Thermal View in the dock below.',
     mode: 'architecture',
     lidOpen: true,
     explodeAmount: 0,
@@ -384,9 +470,9 @@ export const GUIDED_STOPS: GuidedStop[] = [
   {
     id: 'cpu-deepdive',
     title: '4. Inside the 8-Bit AVR CPU Core',
-    subtitle: 'Harvard Architecture & 32 Working Registers',
+    subtitle: 'The Chef — Harvard Architecture & 32 Registers',
     description:
-      'The AVR core fetches instructions from 32 KB Flash while simultaneously reading data from 2 KB SRAM—executing up to 16 million instructions every second on an Arduino Uno.',
+      'The AVR core fetches instructions from 32 KB Flash while reading data from 2 KB SRAM—executing up to 16 million instructions every second. Switch between Simple & Technical mode in the panel.',
     mode: 'architecture',
     lidOpen: true,
     explodeAmount: 0,
@@ -399,7 +485,7 @@ export const GUIDED_STOPS: GuidedStop[] = [
   {
     id: 'flash-deepdive',
     title: '5. 32 KB Non-Volatile Flash Array',
-    subtitle: 'Where Your Sketch Lives',
+    subtitle: 'The Recipe Book — Where Your Sketch Lives',
     description:
       'The largest block on the die is a dense grid of floating-gate transistors. Even when you unplug your Arduino, trapped electrons keep your compiled program intact for decades.',
     mode: 'architecture',

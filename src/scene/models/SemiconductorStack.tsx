@@ -5,11 +5,6 @@ import * as THREE from 'three';
 import { SEMICONDUCTOR_LAYERS } from '../../data/chipData';
 import { useExplorerStore } from '../../store/useExplorerStore';
 
-/**
- * Interactive 6-Layer Exploded CMOS Semiconductor Stack.
- * Visualizes: Silicon Substrate -> Planar MOSFETs -> SiO2 Dielectric & Contacts
- * -> Metal 1 -> Metal 2 & Vias -> Metal 3 Power Grid & Passivation.
- */
 export function SemiconductorStack() {
   const mode = useExplorerStore((s) => s.mode);
   const explodeAmount = useExplorerStore((s) => s.explodeAmount);
@@ -24,7 +19,7 @@ export function SemiconductorStack() {
     const baseLift = 0.42;
     const spacing = 0.46 * explodeAmount;
 
-    SEMICONDUCTOR_LAYERS.forEach((layer, idx) => {
+    SEMICONDUCTOR_LAYERS.forEach((_, idx) => {
       const grp = layerRefs.current[idx];
       if (!grp) return;
       const targetY = baseLift + idx * (0.14 + spacing);
@@ -38,7 +33,6 @@ export function SemiconductorStack() {
 
   return (
     <group name="semiconductor-layer-stack">
-      {/* Layer 0: P-Type Silicon Substrate */}
       <group
         ref={(el) => {
           layerRefs.current[0] = el;
@@ -56,13 +50,12 @@ export function SemiconductorStack() {
             metalness={0.72}
             roughness={0.32}
             emissive="#38bdf8"
-            emissiveIntensity={selectedLayerId === 'substrate' ? 0.25 : 0.02}
+            emissiveIntensity={selectedLayerId === 'substrate' ? 0.35 : 0.02}
           />
         </mesh>
         <LayerTag id="substrate" label="01 · Si Substrate" selected={selectedLayerId === 'substrate'} />
       </group>
 
-      {/* Layer 1: Planar MOSFETs & Polysilicon Gates */}
       <group
         ref={(el) => {
           layerRefs.current[1] = el;
@@ -73,11 +66,9 @@ export function SemiconductorStack() {
           selectLayer('transistors');
         }}
       >
-        {/* Active doped wells */}
         {[-0.75, 0, 0.75].map((z, r) =>
           [-0.75, 0, 0.75].map((x, c) => (
             <group key={`${r}-${c}`} position={[x, 0, z]}>
-              {/* Source / Drain N+ diffusion regions */}
               <mesh position={[-0.18, 0, 0]} castShadow>
                 <boxGeometry args={[0.16, 0.08, 0.46]} />
                 <meshStandardMaterial color="#059669" metalness={0.45} roughness={0.35} />
@@ -86,7 +77,6 @@ export function SemiconductorStack() {
                 <boxGeometry args={[0.16, 0.08, 0.46]} />
                 <meshStandardMaterial color="#059669" metalness={0.45} roughness={0.35} />
               </mesh>
-              {/* Thin gate oxide + Polysilicon gate electrode */}
               <mesh position={[0, 0.06, 0]} castShadow>
                 <boxGeometry args={[0.11, 0.12, 0.56]} />
                 <meshStandardMaterial
@@ -94,7 +84,7 @@ export function SemiconductorStack() {
                   metalness={0.55}
                   roughness={0.28}
                   emissive="#10b981"
-                  emissiveIntensity={selectedLayerId === 'transistors' ? 0.5 : 0.12}
+                  emissiveIntensity={selectedLayerId === 'transistors' ? 0.8 : 0.14}
                 />
               </mesh>
             </group>
@@ -103,7 +93,6 @@ export function SemiconductorStack() {
         <LayerTag id="transistors" label="02 · MOSFET Gates" selected={selectedLayerId === 'transistors'} />
       </group>
 
-      {/* Layer 2: Inter-Layer Dielectric (SiO2) & Tungsten Contacts */}
       <group
         ref={(el) => {
           layerRefs.current[2] = el;
@@ -125,7 +114,6 @@ export function SemiconductorStack() {
             transmission={0.35}
           />
         </mesh>
-        {/* Vertical Tungsten Contact Plugs */}
         {[-0.75, 0, 0.75].map((z, r) =>
           [-0.93, -0.57, -0.18, 0.18, 0.57, 0.93].map((x, c) => (
             <mesh key={`plug-${r}-${c}`} position={[x, 0, z]}>
@@ -137,7 +125,6 @@ export function SemiconductorStack() {
         <LayerTag id="dielectric" label="03 · SiO₂ & Contacts" selected={selectedLayerId === 'dielectric'} />
       </group>
 
-      {/* Layer 3: Metal 1 (M1) Local Interconnect (X-direction tracks) */}
       <group
         ref={(el) => {
           layerRefs.current[3] = el;
@@ -156,14 +143,13 @@ export function SemiconductorStack() {
               metalness={0.9}
               roughness={0.22}
               emissive="#f59e0b"
-              emissiveIntensity={selectedLayerId === 'metal1' ? 0.45 : 0.06}
+              emissiveIntensity={selectedLayerId === 'metal1' ? 0.65 : 0.06}
             />
           </mesh>
         ))}
         <LayerTag id="metal1" label="04 · Metal 1 (Local)" selected={selectedLayerId === 'metal1'} />
       </group>
 
-      {/* Layer 4: Metal 2 (M2) & Vias (Orthogonal Z-direction bus) */}
       <group
         ref={(el) => {
           layerRefs.current[4] = el;
@@ -183,10 +169,9 @@ export function SemiconductorStack() {
                 metalness={0.88}
                 roughness={0.22}
                 emissive="#fb923c"
-                emissiveIntensity={selectedLayerId === 'metal2' ? 0.45 : 0.06}
+                emissiveIntensity={selectedLayerId === 'metal2' ? 0.65 : 0.06}
               />
             </mesh>
-            {/* Vias dropping down toward M1 */}
             {[-0.65, 0.25].map((vz, j) => (
               <mesh key={`via-${i}-${j}`} position={[x, -0.1, vz]}>
                 <cylinderGeometry args={[0.035, 0.035, 0.18, 10]} />
@@ -198,7 +183,6 @@ export function SemiconductorStack() {
         <LayerTag id="metal2" label="05 · Metal 2 & Vias" selected={selectedLayerId === 'metal2'} />
       </group>
 
-      {/* Layer 5: Metal 3 Global Power Grid & Passivation */}
       <group
         ref={(el) => {
           layerRefs.current[5] = el;
@@ -209,7 +193,6 @@ export function SemiconductorStack() {
           selectLayer('metal3');
         }}
       >
-        {/* Thick global VCC/GND power rails */}
         {[-0.85, 0, 0.85].map((z, i) => (
           <mesh key={`m3-x-${i}`} position={[0, 0, z]} castShadow>
             <boxGeometry args={[2.38, 0.1, 0.24]} />
@@ -218,7 +201,7 @@ export function SemiconductorStack() {
               metalness={0.92}
               roughness={0.18}
               emissive="#eab308"
-              emissiveIntensity={selectedLayerId === 'metal3' ? 0.42 : 0.08}
+              emissiveIntensity={selectedLayerId === 'metal3' ? 0.55 : 0.08}
             />
           </mesh>
         ))}
@@ -228,7 +211,6 @@ export function SemiconductorStack() {
             <meshStandardMaterial color="#eab308" metalness={0.92} roughness={0.18} />
           </mesh>
         ))}
-        {/* Protective Silicon Nitride Passivation film */}
         <mesh position={[0, 0.08, 0]}>
           <boxGeometry args={[2.46, 0.035, 2.46]} />
           <meshPhysicalMaterial

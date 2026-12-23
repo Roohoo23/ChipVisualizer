@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { CameraPose, ViewMode } from '../types/chip';
+import { CameraPose, ExplanationLevel, ViewMode } from '../types/chip';
 import { DEFAULT_CAMERAS, DIE_REGIONS, GUIDED_STOPS, SEMICONDUCTOR_LAYERS } from '../data/chipData';
 
 interface ExplorerState {
@@ -15,6 +15,16 @@ interface ExplorerState {
   cameraGoal: CameraPose | null;
   cameraTransitionId: number;
 
+  // v2 Features
+  explanationLevel: ExplanationLevel;
+  activeTraceId: string | null;
+  hoveredPinNumber: number | null;
+  selectedPinNumber: number | null;
+  scaleModalOpen: boolean;
+  sliceEnabled: boolean;
+  slicePosition: number;
+  thermalMode: boolean;
+
   // Actions
   setMode: (mode: ViewMode) => void;
   setLidOpen: (open: boolean) => void;
@@ -27,6 +37,17 @@ interface ExplorerState {
   soloLayer: (id: string) => void;
   showAllLayers: () => void;
   stepRegion: (dir: 1 | -1) => void;
+
+  // v2 Actions
+  setExplanationLevel: (level: ExplanationLevel) => void;
+  setActiveTrace: (id: string | null) => void;
+  setHoveredPin: (pin: number | null) => void;
+  selectPin: (pin: number | null) => void;
+  toggleScaleModal: () => void;
+  setScaleModalOpen: (open: boolean) => void;
+  toggleSlice: () => void;
+  setSlicePosition: (pos: number) => void;
+  toggleThermalMode: () => void;
 
   // Guided tour
   startGuidedTour: () => void;
@@ -54,17 +75,32 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
   cameraGoal: GUIDED_STOPS[0].cameraPose,
   cameraTransitionId: 1,
 
+  explanationLevel: 'simple',
+  activeTraceId: null,
+  hoveredPinNumber: null,
+  selectedPinNumber: null,
+  scaleModalOpen: false,
+  sliceEnabled: false,
+  slicePosition: 2.8,
+  thermalMode: false,
+
   setMode: (mode) => {
     const lidOpen = mode === 'package' ? get().lidOpen : true;
     const explodeAmount = mode === 'layers' ? Math.max(get().explodeAmount, 0.78) : 0;
     const selectedRegionId = mode === 'architecture' ? get().selectedRegionId : null;
     const selectedLayerId = mode === 'layers' ? get().selectedLayerId : null;
+    const sliceEnabled = mode === 'package' ? get().sliceEnabled : false;
+    const activeTraceId = mode === 'layers' ? null : get().activeTraceId;
+    const thermalMode = mode === 'architecture' ? get().thermalMode : false;
     set((state) => ({
       mode,
       lidOpen,
       explodeAmount,
       selectedRegionId,
       selectedLayerId,
+      sliceEnabled,
+      activeTraceId,
+      thermalMode,
       guidedMode: false,
       cameraGoal: DEFAULT_CAMERAS[mode],
       cameraTransitionId: state.cameraTransitionId + 1,
@@ -74,13 +110,10 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
   setLidOpen: (open) => set({ lidOpen: open }),
 
   toggleLid: () =>
-    set((state) => {
-      const next = !state.lidOpen;
-      return {
-        lidOpen: next,
-        guidedMode: false,
-      };
-    }),
+    set((state) => ({
+      lidOpen: !state.lidOpen,
+      guidedMode: false,
+    })),
 
   setExplodeAmount: (val) => set({ explodeAmount: Math.max(0, Math.min(1, val)) }),
 
@@ -99,6 +132,7 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
       mode: 'architecture',
       lidOpen: true,
       explodeAmount: 0,
+      sliceEnabled: false,
       selectedRegionId: id,
       guidedMode: false,
       cameraGoal: region.cameraPose,
@@ -146,6 +180,36 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
     get().selectRegion(DIE_REGIONS[nextIdx].id);
   },
 
+  setExplanationLevel: (level) => set({ explanationLevel: level }),
+
+  setActiveTrace: (id) =>
+    set((state) => ({
+      activeTraceId: state.activeTraceId === id ? null : id,
+      lidOpen: id ? true : state.lidOpen,
+      guidedMode: false,
+    })),
+
+  setHoveredPin: (pin) => set({ hoveredPinNumber: pin }),
+
+  selectPin: (pin) =>
+    set((state) => ({
+      selectedPinNumber: state.selectedPinNumber === pin ? null : pin,
+    })),
+
+  toggleScaleModal: () => set((state) => ({ scaleModalOpen: !state.scaleModalOpen })),
+  setScaleModalOpen: (open) => set({ scaleModalOpen: open }),
+
+  toggleSlice: () =>
+    set((state) => ({
+      sliceEnabled: !state.sliceEnabled,
+      slicePosition: !state.sliceEnabled ? 0.35 : 2.8,
+      guidedMode: false,
+    })),
+
+  setSlicePosition: (pos) => set({ slicePosition: Math.max(-2.6, Math.min(2.8, pos)) }),
+
+  toggleThermalMode: () => set((state) => ({ thermalMode: !state.thermalMode })),
+
   startGuidedTour: () => {
     get().goToGuidedStep(0);
   },
@@ -163,6 +227,9 @@ export const useExplorerStore = create<ExplorerState>((set, get) => ({
       explodeAmount: stop.explodeAmount,
       selectedRegionId: stop.selectedRegionId,
       hiddenLayerIds: [],
+      sliceEnabled: false,
+      activeTraceId: null,
+      thermalMode: false,
       cameraGoal: stop.cameraPose,
       cameraTransitionId: state.cameraTransitionId + 1,
     }));

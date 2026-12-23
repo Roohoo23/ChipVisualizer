@@ -2,27 +2,57 @@ import { useMemo } from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { DIE_REGIONS } from '../../data/chipData';
+import { PINOUT_32, SIGNAL_TRACES } from '../../data/pinoutData';
 import { createBlockPatternTexture, createSiliconDieTexture } from '../textures';
 import { useExplorerStore } from '../../store/useExplorerStore';
 import { DieRegion } from '../../types/chip';
 
-function DieBlock({ region, interactive }: { region: DieRegion; interactive: boolean }) {
+function DieBlock({
+  region,
+  interactive,
+  clippingPlanes,
+}: {
+  region: DieRegion;
+  interactive: boolean;
+  clippingPlanes: THREE.Plane[];
+}) {
   const selectedRegionId = useExplorerStore((s) => s.selectedRegionId);
   const hoveredRegionId = useExplorerStore((s) => s.hoveredRegionId);
   const selectRegion = useExplorerStore((s) => s.selectRegion);
   const setHoveredRegion = useExplorerStore((s) => s.setHoveredRegion);
   const mode = useExplorerStore((s) => s.mode);
+  const thermalMode = useExplorerStore((s) => s.thermalMode);
+  const hoveredPinNumber = useExplorerStore((s) => s.hoveredPinNumber);
+  const selectedPinNumber = useExplorerStore((s) => s.selectedPinNumber);
+  const activeTraceId = useExplorerStore((s) => s.activeTraceId);
 
   const isSelected = selectedRegionId === region.id;
   const isHovered = hoveredRegionId === region.id;
+
+  const activePin = PINOUT_32.find((p) => p.pinNumber === (hoveredPinNumber ?? selectedPinNumber));
+  const isPinLinked = activePin?.connectedRegionId === region.id;
+
+  const activeTrace = SIGNAL_TRACES.find((t) => t.id === activeTraceId);
+  const isTraceLinked = activeTrace ? activeTrace.hops.includes(region.id) : false;
 
   const patternTex = useMemo(
     () => createBlockPatternTexture(region.accentHex, region.category === 'Memory'),
     [region.accentHex, region.category]
   );
 
-  const blockHeight = isSelected ? 0.095 : isHovered ? 0.075 : 0.052;
-  const emissiveIntensity = isSelected ? 0.65 : isHovered ? 0.35 : 0.1;
+  const blockHeight = isSelected ? 0.095 : isHovered || isPinLinked ? 0.075 : 0.052;
+  const emissiveColor = thermalMode
+    ? new THREE.Color(region.thermalColor)
+    : new THREE.Color(region.accentHex);
+  const emissiveIntensity = thermalMode
+    ? 0.85
+    : isSelected
+    ? 1.15
+    : isPinLinked || isTraceLinked
+    ? 0.85
+    : isHovered
+    ? 0.45
+    : 0.12;
 
   return (
     <group position={[region.position[0], 0.22 + blockHeight / 2, region.position[1]]}>
@@ -49,18 +79,19 @@ function DieBlock({ region, interactive }: { region: DieRegion; interactive: boo
       >
         <boxGeometry args={[region.size[0], blockHeight, region.size[1]]} />
         <meshStandardMaterial
-          map={patternTex}
-          color={isSelected || isHovered ? '#ffffff' : '#dbeafe'}
-          emissive={new THREE.Color(region.accentHex)}
+          map={thermalMode ? null : patternTex}
+          color={thermalMode ? region.thermalColor : isSelected || isHovered ? '#ffffff' : '#dbeafe'}
+          emissive={emissiveColor}
           emissiveIntensity={emissiveIntensity}
-          metalness={0.55}
-          roughness={0.28}
+          metalness={thermalMode ? 0.25 : 0.55}
+          roughness={thermalMode ? 0.45 : 0.28}
+          clippingPlanes={clippingPlanes}
+          toneMapped={!(isSelected || isPinLinked || isTraceLinked)}
         />
       </mesh>
 
-      {/* Selection Glowing Rim Outline */}
-      {(isSelected || isHovered) && (
-        <mesh position={[0, blockHeight / 2 + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {(isSelected || isHovered || isPinLinked) && (
+        <mesh position={[0, blockHeight / 2 + 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry
             args={[
               Math.min(region.size[0], region.size[1]) * 0.42,
@@ -68,11 +99,15 @@ function DieBlock({ region, interactive }: { region: DieRegion; interactive: boo
               32,
             ]}
           />
-          <meshBasicMaterial color={region.accentHex} transparent opacity={0.85} />
+          <meshBasicMaterial
+            color={thermalMode ? region.thermalColor : region.accentHex}
+            transparent
+            opacity={0.9}
+            toneMapped={false}
+          />
         </mesh>
       )}
 
-      {/* Floating Spatial Label in Architecture Mode */}
       {mode === 'architecture' && (
         <Html
           position={[0, blockHeight / 2 + 0.12, 0]}
@@ -84,12 +119,12 @@ function DieBlock({ region, interactive }: { region: DieRegion; interactive: boo
             className={`px-2 py-0.5 rounded-full text-[10px] font-mono tracking-tight whitespace-nowrap transition-all duration-200 border ${
               isSelected
                 ? 'bg-sky-500/90 text-slate-950 font-semibold border-sky-200 shadow-[0_0_16px_rgba(56,189,248,0.8)] scale-110'
-                : isHovered
+                : isHovered || isPinLinked
                 ? 'bg-slate-900/90 text-sky-300 border-sky-400/60 scale-105'
                 : 'bg-slate-950/75 text-slate-300 border-slate-700/60'
             }`}
           >
-            {region.shortName}
+            {thermalMode ? `${region.shortName} · ${region.thermalTempC}°C` : region.shortName}
           </div>
         </Html>
       )}
@@ -97,16 +132,11 @@ function DieBlock({ region, interactive }: { region: DieRegion; interactive: boo
   );
 }
 
-/**
- * Bare ATmega328P-inspired Silicon Die with 8 selectable functional blocks
- * and perimeter gold bond pads.
- */
-export function SiliconDie() {
+export function SiliconDie({ clippingPlanes }: { clippingPlanes: THREE.Plane[] }) {
   const lidOpen = useExplorerStore((s) => s.lidOpen);
   const mode = useExplorerStore((s) => s.mode);
   const dieTex = useMemo(() => createSiliconDieTexture(), []);
 
-  // Perimeter bond pads (8 per side = 32 pads)
   const bondPads = useMemo(() => {
     const pads: [number, number, number][] = [];
     const perSide = 8;
@@ -125,7 +155,6 @@ export function SiliconDie() {
 
   return (
     <group name="silicon-die">
-      {/* Monocrystalline Silicon Die Slab */}
       <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.8, 0.12, 2.8]} />
         <meshStandardMaterial
@@ -133,21 +162,31 @@ export function SiliconDie() {
           metalness={0.78}
           roughness={0.22}
           color="#cbd5e1"
+          clippingPlanes={clippingPlanes}
+          side={THREE.DoubleSide}
         />
       </mesh>
 
-      {/* Gold Perimeter Bond Pads */}
       {bondPads.map((pos, i) => (
         <mesh key={i} position={pos}>
           <boxGeometry args={[0.075, 0.015, 0.075]} />
-          <meshStandardMaterial color="#facc15" metalness={0.95} roughness={0.2} />
+          <meshStandardMaterial
+            color="#facc15"
+            metalness={0.95}
+            roughness={0.2}
+            clippingPlanes={clippingPlanes}
+          />
         </mesh>
       ))}
 
-      {/* Clickable Architectural Blocks (hidden during Layer Stack mode to keep focus clean) */}
       {mode !== 'layers' &&
         DIE_REGIONS.map((region) => (
-          <DieBlock key={region.id} region={region} interactive={interactive} />
+          <DieBlock
+            key={region.id}
+            region={region}
+            interactive={interactive}
+            clippingPlanes={clippingPlanes}
+          />
         ))}
     </group>
   );

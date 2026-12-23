@@ -1,44 +1,41 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { createPackageTopTexture } from '../textures';
+import { getPinGeometry, PINOUT_32 } from '../../data/pinoutData';
 import { useExplorerStore } from '../../store/useExplorerStore';
 
-/**
- * Procedural 32-Lead TQFP Package (ATmega328P-AU inspired).
- * Includes 32 tin-plated gull-wing leads, copper die paddle, lower epoxy mold,
- * and an animated upper epoxy cap that smoothly decapsulates to reveal the die.
- */
-export function ChipPackage() {
+interface ChipPackageProps {
+  clippingPlanes: THREE.Plane[];
+}
+
+export function ChipPackage({ clippingPlanes }: ChipPackageProps) {
   const lidOpen = useExplorerStore((s) => s.lidOpen);
   const mode = useExplorerStore((s) => s.mode);
+  const hoveredPinNumber = useExplorerStore((s) => s.hoveredPinNumber);
+  const selectedPinNumber = useExplorerStore((s) => s.selectedPinNumber);
+  const setHoveredPin = useExplorerStore((s) => s.setHoveredPin);
+  const selectPin = useExplorerStore((s) => s.selectPin);
+  const sliceEnabled = useExplorerStore((s) => s.sliceEnabled);
+  const slicePosition = useExplorerStore((s) => s.slicePosition);
 
   const lidGroupRef = useRef<THREE.Group>(null);
   const lidMatRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const topTexture = useMemo(() => createPackageTopTexture(), []);
 
-  // Generate 32 gull-wing leads (8 per side)
-  const leads = useMemo(() => {
-    const items: { pos: [number, number, number]; rotY: number }[] = [];
-    const perSide = 8;
-    const span = 3.24;
-
-    for (let side = 0; side < 4; side++) {
-      const rotY = (side * Math.PI) / 2;
-      for (let i = 0; i < perSide; i++) {
-        const offset = -span / 2 + (i / (perSide - 1)) * span;
-        const local = new THREE.Vector3(offset, 0, 2.35);
-        local.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
-        items.push({ pos: [local.x, local.y, local.z], rotY });
-      }
-    }
-    return items;
-  }, []);
+  const pinItems = useMemo(
+    () =>
+      PINOUT_32.map((pin) => ({
+        pin,
+        geom: getPinGeometry(pin),
+      })),
+    []
+  );
 
   useFrame((_, delta) => {
     if (!lidGroupRef.current) return;
-    // Lift and gently tilt the epoxy lid when decapsulated; hide higher in layer stack mode
     const targetY = mode === 'layers' ? 4.8 : lidOpen ? 2.45 : 0.34;
     const targetRotX = lidOpen ? -0.14 : 0;
     const targetOpacity = mode === 'layers' ? 0 : lidOpen ? 0.22 : 1;
@@ -66,62 +63,157 @@ export function ChipPackage() {
     }
   });
 
+  const activePin = pinItems.find(
+    (p) => p.pin.pinNumber === (hoveredPinNumber ?? selectedPinNumber)
+  );
+
   return (
     <group name="tqfp32-package">
       {/* Lower Epoxy Base Substrate */}
       <mesh position={[0, -0.05, 0]} receiveShadow castShadow>
         <boxGeometry args={[4.4, 0.22, 4.4]} />
-        <meshStandardMaterial color="#121620" roughness={0.72} metalness={0.12} />
+        <meshStandardMaterial
+          color="#121620"
+          roughness={0.72}
+          metalness={0.12}
+          clippingPlanes={clippingPlanes}
+          side={THREE.DoubleSide}
+        />
       </mesh>
 
       {/* Internal Copper Die Paddle (Flag) */}
       <mesh position={[0, 0.08, 0]} receiveShadow>
         <boxGeometry args={[3.15, 0.05, 3.15]} />
-        <meshStandardMaterial color="#b45309" metalness={0.86} roughness={0.28} />
+        <meshStandardMaterial
+          color="#b45309"
+          metalness={0.86}
+          roughness={0.28}
+          clippingPlanes={clippingPlanes}
+          side={THREE.DoubleSide}
+        />
       </mesh>
 
-      {/* Subtle Copper Leadframe Inner Fingers Ring */}
+      {/* Copper Leadframe Inner Fingers Ring */}
       <mesh position={[0, 0.075, 0]}>
         <boxGeometry args={[4.18, 0.03, 4.18]} />
         <meshStandardMaterial
           color="#94a3b8"
           metalness={0.82}
           roughness={0.32}
-          wireframe={false}
+          clippingPlanes={clippingPlanes}
+          side={THREE.DoubleSide}
         />
       </mesh>
-      {/* Inner cutout visual illusion via dark epoxy cavity */}
       <mesh position={[0, 0.082, 0]}>
         <boxGeometry args={[3.88, 0.032, 3.88]} />
-        <meshStandardMaterial color="#0b0f19" roughness={0.8} metalness={0.1} />
+        <meshStandardMaterial
+          color="#0b0f19"
+          roughness={0.8}
+          metalness={0.1}
+          clippingPlanes={clippingPlanes}
+          side={THREE.DoubleSide}
+        />
       </mesh>
 
-      {/* 32 Gull-Wing Metallic Leads */}
+      {/* 32 Interactive Gull-Wing Metallic Leads */}
       <group name="gull-wing-leads">
-        {leads.map((lead, idx) => (
-          <group key={idx} position={lead.pos} rotation={[0, lead.rotY, 0]}>
-            {/* Shoulder emerging from package */}
-            <mesh position={[0, 0.04, 0.06]} castShadow>
-              <boxGeometry args={[0.16, 0.055, 0.26]} />
-              <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.22} />
-            </mesh>
-            {/* Sloped gull-wing leg */}
-            <mesh position={[0, -0.09, 0.24]} rotation={[0.62, 0, 0]} castShadow>
-              <boxGeometry args={[0.16, 0.05, 0.34]} />
-              <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.22} />
-            </mesh>
-            {/* Solder foot */}
-            <mesh position={[0, -0.2, 0.44]} castShadow receiveShadow>
-              <boxGeometry args={[0.16, 0.05, 0.26]} />
-              <meshStandardMaterial color="#e2e8f0" metalness={0.94} roughness={0.18} />
-            </mesh>
-          </group>
-        ))}
+        {pinItems.map(({ pin, geom }) => {
+          const isHighlighted =
+            hoveredPinNumber === pin.pinNumber || selectedPinNumber === pin.pinNumber;
+          const leadColor = isHighlighted ? '#7dd3fc' : '#cbd5e1';
+          const emissive = isHighlighted ? '#38bdf8' : '#000000';
+          const emissiveIntensity = isHighlighted ? 1.8 : 0;
+
+          return (
+            <group
+              key={pin.pinNumber}
+              position={geom.leadAnchor}
+              rotation={[0, geom.leadRotY, 0]}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setHoveredPin(pin.pinNumber);
+                document.body.style.cursor = 'pointer';
+              }}
+              onPointerOut={(e) => {
+                e.stopPropagation();
+                setHoveredPin(null);
+                document.body.style.cursor = 'auto';
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectPin(pin.pinNumber);
+              }}
+            >
+              <mesh position={[0, 0.04, 0.06]} castShadow>
+                <boxGeometry args={[0.16, 0.055, 0.26]} />
+                <meshStandardMaterial
+                  color={leadColor}
+                  emissive={emissive}
+                  emissiveIntensity={emissiveIntensity}
+                  metalness={0.92}
+                  roughness={0.22}
+                  clippingPlanes={clippingPlanes}
+                  toneMapped={!isHighlighted}
+                />
+              </mesh>
+              <mesh position={[0, -0.09, 0.24]} rotation={[0.62, 0, 0]} castShadow>
+                <boxGeometry args={[0.16, 0.05, 0.34]} />
+                <meshStandardMaterial
+                  color={leadColor}
+                  emissive={emissive}
+                  emissiveIntensity={emissiveIntensity}
+                  metalness={0.92}
+                  roughness={0.22}
+                  clippingPlanes={clippingPlanes}
+                  toneMapped={!isHighlighted}
+                />
+              </mesh>
+              <mesh position={[0, -0.2, 0.44]} castShadow receiveShadow>
+                <boxGeometry args={[0.16, 0.05, 0.26]} />
+                <meshStandardMaterial
+                  color={isHighlighted ? '#bae6fd' : '#e2e8f0'}
+                  emissive={emissive}
+                  emissiveIntensity={emissiveIntensity}
+                  metalness={0.94}
+                  roughness={0.18}
+                  clippingPlanes={clippingPlanes}
+                  toneMapped={!isHighlighted}
+                />
+              </mesh>
+            </group>
+          );
+        })}
       </group>
 
-      {/* Animated Upper Epoxy Mold Cap (Decapsulation Lid) */}
+      {/* Floating Pinout Tooltip */}
+      {activePin && (
+        <Html
+          position={[
+            activePin.geom.leadTip.x,
+            activePin.geom.leadTip.y + 0.55,
+            activePin.geom.leadTip.z,
+          ]}
+          center
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className="glass-panel rounded-xl px-3 py-2 border border-sky-400/50 whitespace-nowrap shadow-[0_0_24px_rgba(56,189,248,0.35)]">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">
+                PIN {activePin.pin.pinNumber}
+              </span>
+              <span className="text-xs font-semibold text-white">
+                {activePin.pin.arduinoLabel}
+              </span>
+            </div>
+            <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+              {activePin.pin.datasheetName} · {activePin.pin.category}
+            </div>
+          </div>
+        </Html>
+      )}
+
+      {/* Animated Upper Epoxy Mold Cap */}
       <group ref={lidGroupRef} position={[0, 0.34, 0]} name="epoxy-lid">
-        {/* Main molded cap */}
         <mesh castShadow receiveShadow>
           <boxGeometry args={[4.38, 0.46, 4.38]} />
           <meshStandardMaterial
@@ -129,10 +221,11 @@ export function ChipPackage() {
             color="#181d28"
             roughness={0.62}
             metalness={0.18}
+            clippingPlanes={clippingPlanes}
+            side={THREE.DoubleSide}
           />
         </mesh>
 
-        {/* Laser-etched top face */}
         <mesh position={[0, 0.233, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[4.28, 4.28]} />
           <meshStandardMaterial
@@ -141,9 +234,34 @@ export function ChipPackage() {
             metalness={0.22}
             transparent
             opacity={lidOpen ? 0.24 : 1}
+            clippingPlanes={clippingPlanes}
           />
         </mesh>
       </group>
+
+      {/* Glowing Cyan Laser Cross-Section Cut Plane Indicator */}
+      {sliceEnabled && mode === 'package' && (
+        <group position={[slicePosition, 0.25, 0]}>
+          <mesh rotation={[0, Math.PI / 2, 0]}>
+            <planeGeometry args={[5.4, 1.35]} />
+            <meshBasicMaterial
+              color="#38bdf8"
+              transparent
+              opacity={0.08}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[0, 0.68, 0]}>
+            <boxGeometry args={[0.018, 0.018, 5.4]} />
+            <meshBasicMaterial color="#38bdf8" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, -0.45, 0]}>
+            <boxGeometry args={[0.018, 0.018, 5.4]} />
+            <meshBasicMaterial color="#38bdf8" toneMapped={false} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }

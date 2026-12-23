@@ -5,6 +5,8 @@ import { InfoPanel } from './components/InfoPanel';
 import { LayerPanel } from './components/LayerPanel';
 import { GuidedOverlay } from './components/GuidedOverlay';
 import { ControlsDock } from './components/ControlsDock';
+import { SignalTracerTray } from './components/SignalTracerTray';
+import { ScaleModal } from './components/ScaleModal';
 import { useExplorerStore } from './store/useExplorerStore';
 
 export default function App() {
@@ -15,8 +17,8 @@ export default function App() {
   const stepRegion = useExplorerStore((s) => s.stepRegion);
   const selectRegion = useExplorerStore((s) => s.selectRegion);
   const toggleLid = useExplorerStore((s) => s.toggleLid);
+  const setScaleModalOpen = useExplorerStore((s) => s.setScaleModalOpen);
 
-  // Keyboard shortcuts for effortless VR-like section stepping
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
@@ -26,6 +28,7 @@ export default function App() {
         if (guidedMode) prevGuidedStep();
         else if (mode === 'architecture') stepRegion(-1);
       } else if (e.key === 'Escape') {
+        setScaleModalOpen(false);
         selectRegion(null);
       } else if (e.code === 'Space' && mode === 'package') {
         e.preventDefault();
@@ -34,19 +37,18 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [guidedMode, mode, nextGuidedStep, prevGuidedStep, stepRegion, selectRegion, toggleLid]);
+  }, [guidedMode, mode, nextGuidedStep, prevGuidedStep, stepRegion, selectRegion, toggleLid, setScaleModalOpen]);
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#05080f] select-none">
-      {/* Fullscreen Interactive 3D Viewport */}
       <SiliconScene />
-
-      {/* Spatial Glass HUD Overlays */}
       <TopBar />
+      <SignalTracerTray />
       <InfoPanel />
       <LayerPanel />
       <GuidedOverlay />
       <ControlsDock />
+      <ScaleModal />
     </main>
   );
 }

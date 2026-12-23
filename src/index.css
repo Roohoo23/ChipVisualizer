@@ -15,16 +15,14 @@
   }
 }
 
-/* Custom sleek glass panel */
 .glass-panel {
-  background: rgba(9, 14, 26, 0.72);
+  background: rgba(9, 14, 26, 0.76);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(148, 163, 184, 0.14);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Custom range slider */
 input[type='range'].silicon-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -46,7 +44,6 @@ input[type='range'].silicon-slider::-webkit-slider-thumb {
   border: 2px solid #e0f2fe;
 }
 
-/* Thin custom scrollbars for info drawer */
 ::-webkit-scrollbar {
   width: 5px;
 }
